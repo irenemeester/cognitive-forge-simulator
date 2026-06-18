@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Cognitive Forge: Build Your Brain vs. The Passive Shortcut</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #030712;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* Soft custom shadows and neon glows */
+        .active-neon-glow {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+        }
+        .passive-neon-glow {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
+        }
+
+        /* Modern styled range input trackers */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1f2937;
+            height: 6px;
+            border-radius: 9999px;
+            outline: none;
+            pointer-events: none; /* Make them read-only displays for telemetry */
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: default;
+        }
+        .range-red::-webkit-slider-thumb {
+            background: #ef4444;
+        }
+        .range-blue::-webkit-slider-thumb {
+            background: #3b82f6;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Top Professor Welcome Banner & Instructions -->
+    <header class="border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 sm:px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black tracking-tight bg-gradient-to-r from-emerald-400 to-teal-200 bg-clip-text text-transparent">THE COGNITIVE FORGE</h1>
+                    <p class="text-[10px] text-slate-400 font-mono-code">Bioplastic Study Simulator &bull; Irene Meester´s class</p>
+                </div>
+            </div>
+            
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 max-w-xl text-[11px] text-slate-300 leading-relaxed">
+                <strong>Professor's Warning:</strong> Understanding is NOT learning. AI tools make study pleasant but neurobiologically silent. True retention requires cognitive friction to induce brain backed up learning.
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 flex flex-col gap-6 justify-start">
+        
+        <!-- Top Split Grid (Microscope Left, Console Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            
+            <!-- Left 7 Columns: Microscope Neural Canvas -->
+            <div class="lg:col-span-7 flex flex-col">
+                <div class="bg-slate-900/40 border border-slate-900 rounded-3xl p-4 flex-grow flex flex-col relative overflow-hidden transition-all duration-500 hover:border-slate-800" id="microscope-card">
+                    <!-- Background subtle grid pattern -->
+                    <div class="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:18px_18px] opacity-20 pointer-events-none"></div>
+                    
+                    <div class="flex items-center justify-between mb-2.5 z-10">
+                        <div>
+                            <span class="text-[9px] font-mono-code uppercase tracking-widest text-emerald-400 bg-emerald-950/45 px-2.5 py-0.5 rounded-full border border-emerald-900/50 inline-block mb-0.5">Microscope: Biological Synapses</span>
+                            <h2 class="text-xs font-semibold text-slate-400">Real-time synaptic remodeling monitor</h2>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-mono-code text-slate-400">
+                            <div>Spines: <span id="telemetry-spines-count" class="text-emerald-400 font-bold">0</span></div>
+                            <div>Myelin: <span id="telemetry-myelin-pct" class="text-cyan-400 font-bold">0%</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Wrapper (Slightly shorter to guarantee viewport fitting) -->
+                    <div class="w-full h-[220px] sm:h-[250px] relative bg-slate-950/90 rounded-2xl border border-slate-900 overflow-hidden flex items-center justify-center">
+                        <canvas id="neuralCanvas" class="absolute inset-0 w-full h-full cursor-pointer"></canvas>
+                        
+                        <!-- Inside Canvas Hints -->
+                        <div id="canvas-hint" class="absolute text-center max-w-xs px-6 pointer-events-none transition-opacity duration-500">
+                            <p class="text-xs text-slate-500 font-mono-code leading-relaxed">
+                                [ Your biological network is dormant. Answer study choices on the right to initiate action potentials. ]
+                            </p>
+                        </div>
+
+                        <!-- Inner Canvas Alert Notification -->
+                        <div id="canvas-alert" class="absolute bottom-4 left-4 bg-slate-950/95 border border-emerald-500/20 text-emerald-400 text-xs px-3.5 py-2 rounded-xl opacity-0 transition-all duration-300 font-mono-code pointer-events-none">
+                            Ca²⁺ influx detected! remodeling synapses...
+                        </div>
+                    </div>
+
+                    <!-- Interactive Bio-Insight Explainer Footer -->
+                    <div class="mt-3 bg-slate-950/50 border border-slate-900 rounded-xl p-2.5 text-[11px] text-slate-400 flex gap-2.5">
+                        <div class="text-emerald-400 mt-0.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-slate-300 font-semibold mb-0.5" id="biotech-title">Active Synaptogenesis</p>
+                            <p id="biotech-desc" class="text-slate-400">Active synthesis and self-testing generate high-frequency action potentials. This stimulates Ca²⁺ influx via NMDA receptors, sprouting new physical dendritic spines for storage.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 5 Columns: Interactive Guided Engine -->
+            <div class="lg:col-span-5 flex flex-col" id="right-control-panel">
+                
+                <!-- Phase 1: Interactive Question Cards -->
+                <div id="view-study-phase" class="bg-slate-900/40 border border-slate-900 rounded-3xl p-5 flex-grow flex flex-col justify-between min-h-[350px]">
+                    
+                    <!-- Card Header -->
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-[10px] font-mono-code text-slate-400 uppercase tracking-wider">Question <span id="step-num" class="text-emerald-400 font-bold">1</span>/8</span>
+                            <div class="flex gap-1" id="progress-dots">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <h3 id="question-text" class="text-sm sm:text-base font-bold text-white mb-1.5">Question Text</h3>
+                        <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">Choose how you wish to allocate your limited cognitive resources for this academic activity.</p>
+                    </div>
+
+                    <!-- Answer Options Arena (Red Passive Button now rendered ABOVE Green Active Button) -->
+                    <div class="space-y-2.5 my-2.5 flex-grow flex flex-col justify-center">
+                        
+                        <!-- Red (Passive) Option Card -->
+                        <button id="btn-passive-opt" onclick="selectStudyMethod(false)" class="group w-full text-left p-3 rounded-xl border border-rose-950 bg-rose-950/10 hover:bg-rose-950/20 hover:border-rose-500 transition-all duration-300 flex items-start gap-3 passive-neon-glow">
+                            <div class="w-7 h-7 rounded-lg bg-rose-950 border border-rose-900 text-rose-400 flex items-center justify-center flex-shrink-0 font-bold group-hover:scale-105 transition-transform text-xs">
+                                🤖
+                            </div>
+                            <div class="flex-grow min-w-0">
+                                <span class="text-[9px] uppercase font-mono-code text-rose-400 tracking-wider font-bold block">PASSIVE SHORTCUT (Fast & Easy)</span>
+                                <p id="passive-text" class="text-[11px] text-slate-300 mt-0.5 leading-normal truncate-lines-2">Passive description option...</p>
+                            </div>
+                        </button>
+
+                        <!-- Green (Active) Option Card -->
+                        <button id="btn-active-opt" onclick="selectStudyMethod(true)" class="group w-full text-left p-3 rounded-xl border border-emerald-950 bg-emerald-950/15 hover:bg-emerald-950/30 hover:border-emerald-500 transition-all duration-300 flex items-start gap-3 active-neon-glow">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-950 border border-emerald-800 text-emerald-400 flex items-center justify-center flex-shrink-0 font-bold group-hover:scale-105 transition-transform text-xs">
+                                🧬
+                            </div>
+                            <div class="flex-grow min-w-0">
+                                <span class="text-[9px] uppercase font-mono-code text-emerald-400 tracking-wider font-bold block">ACTIVE PATHWAY (Struggle & Build)</span>
+                                <p id="active-text" class="text-[11px] text-slate-200 mt-0.5 font-semibold leading-normal truncate-lines-2">Active description option...</p>
+                            </div>
+                        </button>
+
+                    </div>
+
+                    <!-- Footer Navigation -->
+                    <div class="pt-3 border-t border-slate-900 flex justify-between items-center">
+                        <p class="text-[9px] text-slate-500 font-mono-code">Select your cognitive methodology above.</p>
+                        <button id="btn-next" onclick="advanceQuestion()" class="hidden bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-[11px] font-mono-code px-3 py-1.5 rounded-lg transition">
+                            Next Activity &rarr;
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Phase 2: Graduation & Practice Transition -->
+                <div id="view-graduation" class="hidden bg-slate-900/40 border border-slate-900 rounded-3xl p-5 flex-grow flex flex-col justify-between min-h-[350px]">
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-blue-950/40 border border-blue-900/50 rounded-xl flex items-center justify-center text-2xl mb-2 mx-auto animate-bounce">
+                            🎓
+                        </div>
+                        <h2 class="text-lg font-black text-white">University Career Finished!</h2>
+                        <p class="text-[10px] text-slate-500 font-mono-code">Applying Your Biology to the Real World</p>
+
+                        <p class="text-xs text-slate-300 mt-3 leading-relaxed max-w-sm mx-auto">
+                            Congratulations! You have officially graduated from the university. No more textbooks or safe academic boundaries.
+                        </p>
+                        
+                        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed max-w-sm mx-auto">
+                            Now, you must face direct real-world tasks. But remember: **The workplace is strict and offline.** No more automated summary generators. You have only the actual physical synapses you cultivated inside your skull.
+                        </p>
+
+                        <!-- Synaptic Status Checklist -->
+                        <div class="bg-slate-950/80 border border-slate-900 p-3 rounded-xl mt-3 max-w-xs mx-auto space-y-1">
+                            <span class="text-[8px] font-mono-code uppercase tracking-wider text-slate-500 block mb-0.5">Graduation Neural Inventory</span>
+                            <div class="flex justify-between text-[11px] font-mono-code">
+                                <span class="text-slate-400">Dendritic Spines:</span>
+                                <span id="grad-spines" class="font-bold text-white">0 / 25</span>
+                            </div>
+                            <div class="flex justify-between text-[11px] font-mono-code">
+                                <span class="text-slate-400">Myelination Integrity:</span>
+                                <span id="grad-myelin" class="font-bold text-white">0%</span>
+                            </div>
+                            <div class="flex justify-between text-[11px] font-mono-code">
+                                <span class="text-slate-400">Recall Independence:</span>
+                                <span id="grad-autonomy" class="font-bold text-white">100%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button onclick="startCareerApplication()" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-lg shadow-blue-500/10 transition-all duration-300 flex items-center justify-center gap-2">
+                            <span>Enter the Workplace Arena</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Phase 3: Live Real-World Challenges -->
+                <div id="view-work-tasks" class="hidden bg-slate-900/40 border border-slate-900 rounded-3xl p-5 flex-grow flex flex-col justify-between min-h-[350px] relative overflow-hidden">
+                    <div id="work-glitch-bg" class="hidden absolute inset-0 bg-rose-950/10 z-0 pointer-events-none animate-pulse"></div>
+
+                    <div class="z-10 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-[9px] font-mono-code text-blue-400 uppercase tracking-widest">PRESSURE TEST</span>
+                                <span class="text-[10px] font-mono-code bg-blue-950 border border-blue-900 px-2 py-0.5 rounded text-blue-300" id="task-step-indicator">TASK 1/3</span>
+                            </div>
+
+                            <h3 class="text-sm font-bold text-white mb-1" id="work-task-title">Task Title Here</h3>
+                            <p class="text-xs text-slate-300 leading-normal mb-3" id="work-task-desc">Task description goes here...</p>
+
+                            <!-- Live Action Field -->
+                            <div class="border border-slate-900 bg-slate-950/80 rounded-2xl p-3.5 min-h-[110px] flex flex-col justify-center relative overflow-hidden">
+                                <div class="text-center" id="work-outcome-box">
+                                    <span class="text-3xl block mb-1" id="outcome-emoji">📋</span>
+                                    <p class="text-[11px] text-slate-400 leading-normal font-mono-code" id="outcome-instruction">Ready to process task. Click the action button below to fire up your synapses.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-4 pt-3 border-t border-slate-900">
+                            <button id="btn-work-action" onclick="executeCurrentWorkTask()" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl transition shadow-lg shadow-blue-500/10 flex items-center justify-center gap-2">
+                                <span>Do it! Use what I've learned</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </button>
+                            <button id="btn-next-work-task" onclick="advanceWorkTask()" class="hidden w-full bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-[11px] font-mono-code py-2 px-4 rounded-xl transition mt-2 text-center">
+                                Continue to Next Task &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 4: Final Career Diagnostic Evaluation -->
+                <div id="view-final-screen" class="hidden bg-slate-900/40 border border-slate-900 rounded-3xl p-5 flex-grow flex flex-col justify-between min-h-[350px]">
+                    <div class="text-center">
+                        <h2 class="text-xl font-black text-white" id="final-verdict-title">Final Career Report</h2>
+                        <p class="text-[10px] text-slate-500 font-mono-code mt-0.5" id="final-verdict-subtitle">Quantitative Neuroplastic Evaluation</p>
+
+                        <!-- Visual performance bars -->
+                        <div class="bg-slate-950/90 border border-slate-900 p-3.5 rounded-2xl mt-4 space-y-2.5 text-left max-w-sm mx-auto">
+                            <div>
+                                <div class="flex justify-between text-[11px] font-mono-code mb-0.5">
+                                    <span class="text-slate-400">Total Spines Built:</span>
+                                    <span id="final-spines-pct" class="font-bold text-emerald-400">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-900 rounded-full h-1 overflow-hidden">
+                                    <div id="final-spines-bar" class="bg-emerald-400 h-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-[11px] font-mono-code mb-0.5">
+                                    <span class="text-slate-400">Myelination Integrity:</span>
+                                    <span id="final-myelin-pct" class="font-bold text-cyan-400">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-900 rounded-full h-1 overflow-hidden">
+                                    <div id="final-myelin-bar" class="bg-cyan-400 h-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-[11px] font-mono-code mb-0.5">
+                                    <span class="text-slate-400">Recall Independence:</span>
+                                    <span id="final-autonomy-pct" class="font-bold text-purple-400">100%</span>
+                                </div>
+                                <div class="w-full bg-slate-900 rounded-full h-1 overflow-hidden">
+                                    <div id="final-autonomy-bar" class="bg-purple-400 h-full" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Final Moral/Summary -->
+                        <div class="p-3.5 rounded-xl border mt-4 max-w-sm mx-auto text-left" id="final-narrative-card">
+                            <h4 class="text-xs font-bold mb-0.5" id="narrative-title">Final Evaluation</h4>
+                            <p class="text-[11px] leading-relaxed text-slate-400" id="narrative-desc">Narrative description of your intellectual future...</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-900/60">
+                        <button onclick="resetSimulation()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl transition duration-300 text-center text-[10px] uppercase font-mono-code tracking-wider">
+                            Re-run Neuroplastic Matrix
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Row: Spanning Quantitative Telemetry across the entire screen from left to right -->
+        <div class="bg-slate-900/40 border border-slate-900 rounded-3xl p-4 space-y-3 col-span-12">
+            <span class="text-[10px] font-mono-code uppercase tracking-wider text-slate-500 block border-b border-slate-900 pb-1.5">System-Wide Biophysical Telemetry Dashboard</span>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <!-- Slider 1: Dendritic Spines -->
+                <div class="bg-slate-950/60 p-2.5 rounded-xl border border-slate-900">
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-400 font-medium">1. Spines Count</span>
+                        <span id="metric-spines-val" class="font-mono-code text-emerald-400 font-bold">0 / 25</span>
+                    </div>
+                    <input id="slider-spines" type="range" min="0" max="25" value="0" class="w-full">
+                </div>
+
+                <!-- Slider 2: Myelin Density -->
+                <div class="bg-slate-950/60 p-2.5 rounded-xl border border-slate-900">
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-400 font-medium">2. Myelin Density</span>
+                        <span id="metric-myelin-val" class="font-mono-code text-emerald-400 font-bold">0%</span>
+                    </div>
+                    <input id="slider-myelin" type="range" min="0" max="100" value="0" class="w-full">
+                </div>
+
+                <!-- Slider 3: Neurogenesis -->
+                <div class="bg-slate-950/60 p-2.5 rounded-xl border border-slate-900">
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-400 font-medium">3. Neurogenesis</span>
+                        <span id="metric-neuro-val" class="font-mono-code text-emerald-400 font-bold">3 / 5</span>
+                    </div>
+                    <input id="slider-neuro" type="range" min="3" max="5" value="3" class="w-full">
+                </div>
+
+                <!-- Slider 4: Comprehension -->
+                <div class="bg-slate-950/60 p-2.5 rounded-xl border border-slate-900">
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-400 font-medium">4. Comprehension</span>
+                        <span id="metric-comprehension-val" class="font-mono-code text-emerald-400 font-bold">0%</span>
+                    </div>
+                    <input id="slider-comprehension" type="range" min="0" max="100" value="0" class="w-full">
+                </div>
+
+                <!-- Slider 5: Imagination -->
+                <div class="bg-slate-950/60 p-2.5 rounded-xl border border-slate-900">
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-400 font-medium">5. Imagination</span>
+                        <span id="metric-imagination-val" class="font-mono-code text-emerald-400 font-bold">0%</span>
+                    </div>
+                    <input id="slider-imagination" type="range" min="0" max="100" value="0" class="w-full">
+                </div>
+
+                <!-- Slider 6: LTP/Memory -->
+                <div class="bg-slate-950/60 p-2.5 rounded-xl border border-slate-900">
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-400 font-medium">6. LTP / Memory</span>
+                        <span id="metric-memory-val" class="font-mono-code text-emerald-400 font-bold">0%</span>
+                    </div>
+                    <input id="slider-memory" type="range" min="0" max="100" value="0" class="w-full">
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Compact Bioplastic Contract Row (Fitted to avoid vertical overflow) -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-4">
+        <div class="bg-slate-900/20 border border-slate-900 rounded-2xl p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="space-y-0.5">
+                <h3 class="text-xs font-bold text-white flex items-center gap-2">
+                    📜 Personal Bioplastic Commitment
+                </h3>
+                <p class="text-[10px] text-slate-400 max-w-xl leading-normal">
+                    I pledge to allocate at least <strong>3 hours of active recall and effortful struggling</strong> per week, rejecting the passive illusion of automated summaries. My brain relies only on the physical spines it actually grows.
+                </p>
+            </div>
+            <div class="flex gap-2 w-full md:w-auto">
+                <input id="pledge-name" type="text" placeholder="Student ID / Initials" class="bg-slate-950 border border-slate-900 focus:border-emerald-500/40 rounded-xl px-3 py-1.5 text-xs text-slate-200 outline-none flex-grow md:flex-grow-0 md:w-40 font-mono-code">
+                <button onclick="signPledge()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold px-4 py-1.5 rounded-xl transition whitespace-nowrap">
+                    Sign Pledge
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950/80 py-3 px-6 text-center text-[10px] text-slate-500 font-mono-code">
+        Facultad de Medicina, UDEM Health &bull; Active Learning Campaign
+    </footer>
+
+    <!-- Complete Simulation & Animation Logic -->
+    <script>
+        // --- Core Simulation State ---
+        let state = {
+            spines: 0,
+            myelin: 0,
+            neurogenesis: 3,
+            comprehension: 0,
+            imagination: 0,
+            memory: 0,
+            
+            currentQuestionIndex: 0,
+            activeAnswersCount: 0,
+            completedQuestions: false,
+            
+            currentWorkStep: 0,
+            completedWork: false
+        };
+
+        // --- Exact Question Database from Prompt Document ---
+        const studyQuestions = [
+            {
+                question: "How do you prepare for class?",
+                active: "I make a synthesis of the chapter and take note of doubts.",
+                passive: "I do not, or I watch a video, read the textbook summary or ask AI to create a summary from the pdf."
+            },
+            {
+                question: "How do you make a synthesis?",
+                active: "I write down the most relevant concepts in a connected way.",
+                passive: "I use Notebook LM or use another AI tool."
+            },
+            {
+                question: "How do you organize contrasting information?",
+                active: "I make a table by hand.",
+                passive: "I use AI tools to make useful tables."
+            },
+            {
+                question: "How do you read a textbook chapter?",
+                active: "In an interruptive way, using active recall.",
+                passive: "I underline or highlight important concepts."
+            },
+            {
+                question: "How do you reinforce what you should learn?",
+                active: "I explain to myself aloud and answer AI-generated quizzes.",
+                passive: "I review the chapter summary at the end or watch the recorded class."
+            },
+            {
+                question: "A creativity assignment is to make an art product on what you have learned. How do you accomplish that?",
+                active: "I make a personal effort.",
+                passive: "I use an AI tool." // Triggers "Imagination Neuron" creation!
+            },
+            {
+                question: "How do you use AI in the learning process?",
+                active: "Sparingly, and in a way that asks an effort from me (e.g., answer an AI-generated quiz).",
+                passive: "All the time, for summaries, assignments; it is my most important tool and support."
+            },
+            {
+                question: "How do you prepare for a final test?",
+                active: "I explain to myself aloud and answer AI-generated quizzes.",
+                passive: "Review AI-generated summaries several times."
+            }
+        ];
+
+        // --- Workplace Task Database ---
+        const workTasks = [
+            {
+                title: "Carry out the assignment of your boss",
+                desc: "Your manager demands an innovative, multi-faceted proposal regarding a system optimization project. No guidelines are provided, and no internet/asynchronous AI connection exists inside the high-security system."
+            },
+            {
+                title: "Resolve a complex technical problem",
+                desc: "The primary pipeline crashes. Standard documentation fails to cover this exception. You must draw deep, intuitive comparisons across old abstract principles to synthesize a custom patch."
+            },
+            {
+                title: "Explain the situation to an angry client",
+                desc: "An executive client is frustrated by a massive system error. They need a highly logical, calm, clear, and reassuring explanation of the systemic cause in plain, empathetic English."
+            }
+        ];
+
+        // --- Canvas Animation and Physics Setup ---
+        const canvas = document.getElementById('neuralCanvas');
+        const ctx = canvas.getContext('2d');
+        let nodes = [];
+        let edges = [];
+        let actionPotentials = [];
+        let animationFrameId;
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            initializeNeuralNetwork();
+        }
+
+        class NeuronNode {
+            constructor(x, y, role = "core", label = "") {
+                this.x = x;
+                this.y = y;
+                this.baseX = x;
+                this.baseY = y;
+                this.role = role; // "core", "input", "imagination"
+                this.label = label;
+                this.size = role === 'imagination' ? 8 : 6;
+                this.pulsePhase = Math.random() * Math.PI * 2;
+                this.spines = [];
+                this.excitement = 0;
+            }
+
+            update() {
+                this.pulsePhase += 0.04;
+                // Idle gentle floating
+                this.x = this.baseX + Math.sin(this.pulsePhase) * 2;
+                this.y = this.baseY + Math.cos(this.pulsePhase) * 2;
+
+                // Decay excitement back to resting potential
+                if (this.excitement > 0) this.excitement -= 0.02;
+                else this.excitement = 0;
+            }
+
+            draw() {
+                ctx.save();
+                
+                // Active glowing effect depending on active impulse
+                if (this.excitement > 0) {
+                    ctx.shadowBlur = 15 * this.excitement;
+                    ctx.shadowColor = this.role === 'imagination' ? 'rgba(168, 85, 247, 0.8)' : 'rgba(16, 185, 129, 0.8)';
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+
+                // Decide color
+                let color = '#475569'; // Default resting state (slate)
+                if (this.role === 'imagination') {
+                    color = '#a855f7'; // Purple for imagination
+                } else if (this.excitement > 0) {
+                    color = '#10b981'; // Green for active action potential
+                } else if (this.role === 'input') {
+                    color = '#06b6d4'; // Cyan input
+                }
+
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Draw labels if space allows
+                if (this.label && canvas.width > 400) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '8px "JetBrains Mono", monospace';
+                    ctx.fillText(this.label, this.x - 24, this.y - 12);
+                }
+
+                // Render physical dendritic spines
+                this.spines.forEach(spine => {
+                    ctx.strokeStyle = '#10b981';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y);
+
+                    const sx = this.x + Math.cos(spine.angle) * spine.length;
+                    const sy = this.y + Math.sin(spine.angle) * spine.length;
+                    ctx.lineTo(sx, sy);
+                    ctx.stroke();
+
+                    // Tiny mushroom/stubby spine heads
+                    ctx.fillStyle = '#10b981';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, spine.mature ? 2.5 : 1.2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.restore();
+            }
+
+            addSpine() {
+                const angle = Math.random() * Math.PI * 2;
+                this.spines.push({
+                    angle: angle,
+                    length: 12 + Math.random() * 8,
+                    mature: false
+                });
+            }
+
+            matureSpines() {
+                this.spines.forEach(s => s.mature = true);
+            }
+        }
+
+        class SynapticConnection {
+            constructor(from, to) {
+                this.from = from;
+                this.to = to;
+                this.glowPower = 0;
+            }
+
+            draw() {
+                ctx.save();
+                
+                // Color & thickness based on Myelination (sheathing)
+                let strokeColor = '#1e293b'; // Basic naked axon
+                let lineWidth = 1.5;
+
+                if (state.myelin > 10) {
+                    strokeColor = `rgba(34, 211, 238, ${0.2 + (state.myelin/100) * 0.8})`; // Thick glowing cyan sheath
+                    lineWidth = 1.5 + (state.myelin / 25);
+                    ctx.shadowBlur = 4 * (state.myelin/100);
+                    ctx.shadowColor = '#06b6d4';
+                }
+
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = lineWidth;
+                ctx.beginPath();
+                ctx.moveTo(this.from.x, this.from.y);
+                ctx.lineTo(this.to.x, this.to.y);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+        function initializeNeuralNetwork() {
+            nodes = [];
+            edges = [];
+            actionPotentials = [];
+
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Generate 3 baseline default nodes
+            nodes.push(new NeuronNode(w * 0.2, h * 0.35, "input", "Sensory Core"));
+            nodes.push(new NeuronNode(w * 0.5, h * 0.65, "core", "PFC Core"));
+            nodes.push(new NeuronNode(w * 0.8, h * 0.45, "core", "Executive"));
+
+            // Baseline connections
+            edges.push(new SynapticConnection(nodes[0], nodes[1]));
+            edges.push(new SynapticConnection(nodes[1], nodes[2]));
+        }
+
+        function triggerActionPotential(isActive = true) {
+            const color = isActive ? '#10b981' : '#ef4444';
+            const alertBox = document.getElementById('canvas-alert');
+
+            if (isActive) {
+                alertBox.textContent = "Ca²⁺ currents active! remodeling synapses...";
+                alertBox.className = "absolute bottom-4 left-4 bg-slate-950/95 border border-emerald-500/20 text-emerald-400 text-xs px-3.5 py-2 rounded-xl opacity-100 transition-all duration-300 font-mono-code pointer-events-none";
+            } else {
+                alertBox.textContent = "AI Shortcut bypass: synaptic activity flat.";
+                alertBox.className = "absolute bottom-4 left-4 bg-slate-950/95 border border-rose-500/20 text-rose-400 text-xs px-3.5 py-2 rounded-xl opacity-100 transition-all duration-300 font-mono-code pointer-events-none";
+            }
+
+            setTimeout(() => {
+                alertBox.classList.add('opacity-0');
+            }, 2500);
+
+            // Emit visual impulses along the connection lines
+            edges.forEach(edge => {
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        actionPotentials.push({
+                            x: edge.from.x,
+                            y: edge.from.y,
+                            from: edge.from,
+                            to: edge.to,
+                            t: 0,
+                            speed: isActive ? 0.015 : 0.05, // AI shortcuts are fast but empty
+                            color: color,
+                            edge: edge
+                        });
+                        edge.from.excitement = 1.0;
+                    }, i * 150);
+                }
+            });
+        }
+
+        function animationLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Connection pathways (axons)
+            edges.forEach(edge => edge.draw());
+
+            // Process & Draw moving impulses (Action Potentials)
+            for (let i = actionPotentials.length - 1; i >= 0; i--) {
+                const ap = actionPotentials[i];
+                ap.t += ap.speed;
+                if (ap.t >= 1) {
+                    ap.to.excitement = 1.0;
+                    actionPotentials.splice(i, 1);
+                } else {
+                    ap.x = ap.from.x + (ap.to.x - ap.from.x) * ap.t;
+                    ap.y = ap.from.y + (ap.to.y - ap.from.y) * ap.t;
+
+                    ctx.fillStyle = ap.color;
+                    ctx.beginPath();
+                    ctx.arc(ap.x, ap.y, ap.color === '#ef4444' ? 2 : 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Update & Draw Neurons
+            nodes.forEach(node => {
+                node.update();
+                node.draw();
+            });
+
+            animationFrameId = requestAnimationFrame(animationLoop);
+        }
+
+        // --- Simulation Physics & Math State Updates ---
+
+        function updateDendriticGrowthOnCanvas() {
+            // Count total current spines on canvas
+            let currentSpinesCount = 0;
+            nodes.forEach(n => currentSpinesCount += n.spines.length);
+
+            if (currentSpinesCount < state.spines) {
+                const diff = state.spines - currentSpinesCount;
+                for (let i = 0; i < diff; i++) {
+                    const targetNode = nodes[Math.floor(Math.random() * nodes.length)];
+                    targetNode.addSpine();
+                }
+            }
+
+            if (state.memory > 50) {
+                nodes.forEach(n => n.matureSpines());
+            }
+        }
+
+        function spawnImaginationNeuron() {
+            const w = canvas.width;
+            const h = canvas.height;
+            
+            // Check if we already have 5 nodes max
+            if (nodes.length >= 5) return;
+
+            const ix = w * 0.45 + (Math.random() * w * 0.2);
+            const iy = h * 0.25 + (Math.random() * h * 0.15);
+
+            const newNode = new NeuronNode(ix, iy, "imagination", "Creative Loop");
+            nodes.push(newNode);
+
+            // Establish physical synaptic bindings to the previous nodes
+            edges.push(new SynapticConnection(nodes[1], newNode));
+            edges.push(new SynapticConnection(newNode, nodes[2]));
+
+            state.neurogenesis = nodes.length;
+        }
+
+        // --- UI Telemetry Updates ---
+
+        function syncTelemetryUIDisplays() {
+            // Update Text numbers
+            document.getElementById('telemetry-spines-count').textContent = state.spines;
+            document.getElementById('telemetry-myelin-pct').textContent = state.myelin + '%';
+
+            document.getElementById('metric-spines-val').textContent = `${state.spines} / 25`;
+            document.getElementById('metric-myelin-val').textContent = state.myelin + '%';
+            document.getElementById('metric-neuro-val').textContent = `${state.neurogenesis} / 5`;
+            document.getElementById('metric-comprehension-val').textContent = state.comprehension + '%';
+            document.getElementById('metric-imagination-val').textContent = state.imagination + '%';
+            document.getElementById('metric-memory-val').textContent = state.memory + '%';
+
+            // Sync visual ranges
+            document.getElementById('slider-spines').value = state.spines;
+            document.getElementById('slider-myelin').value = state.myelin;
+            document.getElementById('slider-neuro').value = state.neurogenesis;
+            document.getElementById('slider-comprehension').value = state.comprehension;
+            document.getElementById('slider-imagination').value = state.imagination;
+            document.getElementById('slider-memory').value = state.memory;
+
+            // Change telemetry slider colors based on state levels (active vs passive highlights)
+            const sliders = ['slider-spines', 'slider-myelin', 'slider-neuro', 'slider-comprehension', 'slider-imagination', 'slider-memory'];
+            sliders.forEach(s => {
+                const el = document.getElementById(s);
+                if (state.activeAnswersCount > 4) {
+                    el.className = "w-full"; // emerald highlight
+                } else if (state.activeAnswersCount < 2) {
+                    el.className = "w-full range-red"; // red alert
+                } else {
+                    el.className = "w-full range-blue"; // mid state
+                }
+            });
+        }
+
+        // --- Phase 1: Interactive Learning Questionnaire ---
+
+        function renderQuestion() {
+            document.getElementById('canvas-hint').classList.add('opacity-0');
+            const idx = state.currentQuestionIndex;
+            const q = studyQuestions[idx];
+
+            document.getElementById('step-num').textContent = idx + 1;
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('active-text').textContent = q.active;
+            document.getElementById('passive-text').textContent = q.passive;
+
+            // Re-render dots
+            const dotsContainer = document.getElementById('progress-dots');
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < studyQuestions.length; i++) {
+                const dot = document.createElement('span');
+                if (i < idx) {
+                    dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 border border-emerald-400";
+                } else if (i === idx) {
+                    dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 border border-emerald-300 animate-pulse";
+                } else {
+                    dot.className = "w-2.5 h-2.5 rounded-full bg-slate-800 border border-slate-700";
+                }
+                dotsContainer.appendChild(dot);
+            }
+
+            // Lock next button
+            document.getElementById('btn-next').classList.add('hidden');
+            document.getElementById('btn-active-opt').disabled = false;
+            document.getElementById('btn-passive-opt').disabled = false;
+            document.getElementById('btn-active-opt').className = "group w-full text-left p-3 rounded-xl border border-emerald-950 bg-emerald-950/15 hover:bg-emerald-950/30 hover:border-emerald-500 transition-all duration-300 flex items-start gap-3 active-neon-glow";
+            document.getElementById('btn-passive-opt').className = "group w-full text-left p-3 rounded-xl border border-rose-950 bg-rose-950/10 hover:bg-rose-950/20 hover:border-rose-500 transition-all duration-300 flex items-start gap-3 passive-neon-glow";
+        }
+
+        function selectStudyMethod(isActive) {
+            // Lock options once clicked
+            document.getElementById('btn-active-opt').disabled = true;
+            document.getElementById('btn-passive-opt').disabled = true;
+
+            const activeBtn = document.getElementById('btn-active-opt');
+            const passiveBtn = document.getElementById('btn-passive-opt');
+
+            if (isActive) {
+                activeBtn.className = "group w-full text-left p-3 rounded-xl border border-emerald-500 bg-emerald-950/35 flex items-start gap-3 active-neon-glow";
+                passiveBtn.className = "group w-full text-left p-3 rounded-xl border border-slate-900 bg-slate-950/10 opacity-30 flex items-start gap-3 cursor-not-allowed";
+                
+                // Active biological upgrades
+                state.spines = Math.min(25, state.spines + 3);
+                state.myelin = Math.min(100, state.myelin + 12);
+                state.comprehension = Math.min(100, state.comprehension + 10);
+                state.memory = Math.min(100, state.memory + 12);
+
+                // If question is the creativity assignment (index 5), trigger neurogenesis
+                if (state.currentQuestionIndex === 5) {
+                    state.imagination = Math.min(100, state.imagination + 35);
+                    spawnImaginationNeuron();
+                } else {
+                    state.imagination = Math.min(100, state.imagination + 8);
+                }
+
+                state.activeAnswersCount++;
+                triggerActionPotential(true);
+                updateDendriticGrowthOnCanvas();
+
+                // UI notification change
+                showBiotechExplanation("Active Structural Synthesis", "Correct! Effortful recall and synthesis flood the synapses with Calcium ions (Ca²⁺). This triggers the structural morphing of dendritic spines and axonal myelination for rapid, independent memory recall.");
+
+            } else {
+                passiveBtn.className = "group w-full text-left p-3 rounded-xl border border-rose-500 bg-rose-950/20 flex items-start gap-3 passive-neon-glow";
+                activeBtn.className = "group w-full text-left p-3 rounded-xl border border-slate-900 bg-slate-950/10 opacity-30 flex items-start gap-3 cursor-not-allowed";
+
+                // Passive outcomes
+                // High comprehension immediately but zero biological memory growth/LTP
+                state.comprehension = Math.min(100, state.comprehension + 12);
+                // Mild penalty to memory / spines due to lack of action potentials
+                state.memory = Math.max(0, state.memory - 2);
+
+                triggerActionPotential(false);
+
+                // UI notification change
+                showBiotechExplanation("Passive Illusion of Competence", "The shortcut felt pleasant and easy, providing immediate temporary comprehension. However, no high-frequency action potentials occurred. Existing synaptic pathways remain naked and unmyelinated.");
+            }
+
+            syncTelemetryUIDisplays();
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        function advanceQuestion() {
+            const nextIdx = state.currentQuestionIndex + 1;
+            if (nextIdx < studyQuestions.length) {
+                state.currentQuestionIndex = nextIdx;
+                renderQuestion();
+            } else {
+                // End Study Phase and transition to Graduation Card
+                state.completedQuestions = true;
+                goToView('graduation');
+            }
+        }
+
+        function showBiotechExplanation(title, desc) {
+            document.getElementById('biotech-title').textContent = title;
+            document.getElementById('biotech-desc').textContent = desc;
+        }
+
+        // --- View Transitions ---
+
+        function goToView(viewName) {
+            const views = ['view-study-phase', 'view-graduation', 'view-work-tasks', 'view-final-screen'];
+            views.forEach(v => document.getElementById(v).classList.add('hidden'));
+
+            document.getElementById('view-' + viewName).classList.remove('hidden');
+
+            if (viewName === 'graduation') {
+                document.getElementById('grad-spines').textContent = `${state.spines} / 25`;
+                document.getElementById('grad-myelin').textContent = `${state.myelin}%`;
+                const autonomy = Math.max(10, Math.floor((state.activeAnswersCount / 8) * 100));
+                document.getElementById('grad-autonomy').textContent = `${autonomy}%`;
+            }
+        }
+
+        // --- Phase 2: Live Workplace / Career Application Stage ---
+
+        function startCareerApplication() {
+            state.currentWorkStep = 0;
+            goToView('work-tasks');
+            loadWorkTask(0);
+        }
+
+        function loadWorkTask(idx) {
+            state.currentWorkStep = idx;
+            const task = workTasks[idx];
+
+            document.getElementById('task-step-indicator').textContent = `TASK ${idx + 1}/3`;
+            document.getElementById('work-task-title').textContent = task.title;
+            document.getElementById('work-task-desc').textContent = task.desc;
+
+            // Reset outcome card
+            document.getElementById('outcome-emoji').textContent = "📋";
+            document.getElementById('outcome-instruction').textContent = "Ready to process task. Click the action button below to fire up your synapses.";
+            document.getElementById('outcome-instruction').className = "text-[11px] text-slate-400 leading-normal font-mono-code";
+
+            document.getElementById('btn-work-action').classList.remove('hidden');
+            document.getElementById('btn-next-work-task').classList.add('hidden');
+            document.getElementById('work-glitch-bg').classList.add('hidden');
+        }
+
+        function executeCurrentWorkTask() {
+            const outcomeBox = document.getElementById('outcome-instruction');
+            const emojiBox = document.getElementById('outcome-emoji');
+            
+            // Lock action button
+            document.getElementById('btn-work-action').classList.add('hidden');
+            document.getElementById('btn-next-work-task').classList.remove('hidden');
+
+            // Calculate success based on neural parameters
+            // Criteria: Spines > 12 and Myelin > 50% means the biological pathways are developed
+            const isBiologicallyStrong = (state.spines >= 12 && state.myelin >= 50);
+
+            if (isBiologicallyStrong) {
+                emojiBox.textContent = "🚀";
+                outcomeBox.className = "text-[11px] text-emerald-400 leading-normal font-bold font-mono-code";
+
+                if (state.currentWorkStep === 0) {
+                    outcomeBox.textContent = "SUCCESS! Your brain retrieved multiple abstract pathways instantly. Your boss is blown away by your self-engineered, highly original strategy proposal.";
+                } else if (state.currentWorkStep === 1) {
+                    outcomeBox.textContent = "SUCCESS! Your highly dense synaptic network cross-activated, facilitating intuitive logical leaps. You solved the core codebase exception in under 10 minutes.";
+                } else {
+                    outcomeBox.textContent = "SUCCESS! Your stable neural pathways processed deep empathy and complex system rules. You calmed the angry client with an elegant, clear, and reassuring speech.";
+                }
+            } else {
+                // AI reliant / Weak biology outcome
+                emojiBox.textContent = "⚠️";
+                outcomeBox.className = "text-[11px] text-rose-400 leading-normal font-mono-code animate-pulse";
+                document.getElementById('work-glitch-bg').classList.remove('hidden');
+
+                if (state.currentWorkStep === 0) {
+                    outcomeBox.textContent = "FAILURE! No internal pathways found. You froze under pressure and had to ask a senior colleague to write the detailed instructions for you.";
+                } else if (state.currentWorkStep === 1) {
+                    outcomeBox.textContent = "FAILURE! Lacking myelinated pathways, you suffered intense cognitive latency. You could not see the solution and had to wait for someone else to resolve it.";
+                } else {
+                    outcomeBox.textContent = "FAILURE! Unable to form a structured, logical sequence on the fly, you stuttered and confused the client. The client demands a supervisor.";
+                }
+            }
+        }
+
+        function advanceWorkTask() {
+            const nextIdx = state.currentWorkStep + 1;
+            if (nextIdx < workTasks.length) {
+                loadWorkTask(nextIdx);
+            } else {
+                // End Career Phase and transition to Final Assessment Screen
+                goToView('final-screen');
+                renderFinalVerdict();
+            }
+        }
+
+        // --- Phase 3: Final Career Diagnostic Evaluation ---
+
+        function renderFinalVerdict() {
+            const spinesPct = Math.floor((state.spines / 25) * 100);
+            const autonomy = Math.max(10, Math.floor((state.activeAnswersCount / 8) * 100));
+
+            // Sync final values
+            document.getElementById('final-spines-pct').textContent = spinesPct + '%';
+            document.getElementById('final-myelin-pct').textContent = state.myelin + '%';
+            document.getElementById('final-autonomy-pct').textContent = autonomy + '%';
+
+            document.getElementById('final-spines-bar').style.width = spinesPct + '%';
+            document.getElementById('final-myelin-bar').style.width = state.myelin + '%';
+            document.getElementById('final-autonomy-bar').style.width = autonomy + '%';
+
+            const title = document.getElementById('narrative-title');
+            const desc = document.getElementById('narrative-desc');
+            const card = document.getElementById('final-narrative-card');
+
+            if (state.activeAnswersCount >= 5) {
+                // Positive Ending
+                document.getElementById('final-verdict-title').textContent = "🏆 ASSESSMENT PASSED";
+                document.getElementById('final-verdict-title').className = "text-xl font-black text-emerald-400";
+                card.className = "p-3 rounded-xl border border-emerald-500/20 bg-emerald-950/15 max-w-sm mx-auto text-left text-emerald-300";
+                title.textContent = "Sovereign Mind Achieved!";
+                desc.textContent = "Good! Your effort to actively learn, though not always pleasant at the time, pays off in the long term. Your myelinated pathways fired at lightning speed, allowing you to bypass the offline prompt block with zero cognitive latency. You are an independent, resilient innovator.";
+            } else {
+                // Negative Ending
+                document.getElementById('final-verdict-title').textContent = "❌ ASSESSMENT FAILED";
+                document.getElementById('final-verdict-title').className = "text-xl font-black text-rose-500";
+                card.className = "p-3 rounded-xl border border-rose-500/20 bg-rose-950/10 max-w-sm mx-auto text-left text-rose-300";
+                title.textContent = "The Illusion of Competence";
+                desc.textContent = "Upps! You thought you had learned because summaries felt pleasant in the moment, but you remain completely dependent on AI and others. When the cloud went offline, your naked, unmyelinated synapses could not execute. But hey, you can always make a new effort to really learn!";
+            }
+        }
+
+        // --- System Reset & Setup ---
+
+        function resetSimulation() {
+            state = {
+                spines: 0,
+                myelin: 0,
+                neurogenesis: 3,
+                comprehension: 0,
+                imagination: 0,
+                memory: 0,
+                currentQuestionIndex: 0,
+                activeAnswersCount: 0,
+                completedQuestions: false,
+                currentWorkStep: 0,
+                completedWork: false
+            };
+
+            // Reset UI View Visibility
+            goToView('study-phase');
+            document.getElementById('microscope-card').className = "bg-slate-900/40 border border-slate-900 rounded-3xl p-4 flex-grow flex flex-col relative overflow-hidden transition-all duration-500 hover:border-slate-800";
+            
+            // Restore default text
+            showBiotechExplanation("Active Synaptogenesis", "Active synthesis and self-testing generate high-frequency action potentials. This stimulates Ca²⁺ influx via NMDA receptors, sprouting new physical dendritic spines for storage.");
+
+            initializeNeuralNetwork();
+            syncTelemetryUIDisplays();
+            renderQuestion();
+        }
+
+        // Run setup on load
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function() {
+            resizeCanvas();
+            animationLoop();
+            resetSimulation();
+        };
+
+        // --- Student Pledge Script ---
+        function signPledge() {
+            const name = document.getElementById('pledge-name').value.trim();
+            if (!name) {
+                const alertBox = document.getElementById('canvas-alert');
+                alertBox.textContent = "Please enter your initials to sign the bioplastic contract.";
+                alertBox.className = "absolute bottom-4 left-4 bg-slate-950/95 border border-rose-500/20 text-rose-400 text-xs px-3.5 py-2 rounded-xl opacity-100 transition-all duration-300 font-mono-code pointer-events-none";
+                setTimeout(() => alertBox.classList.add('opacity-0'), 2500);
+                return;
+            }
+
+            const alertBox = document.getElementById('canvas-alert');
+            alertBox.textContent = `CONTRACT SIGNED BY ${name.toUpperCase()}! Synaptic growth initiated.`;
+            alertBox.className = "absolute bottom-4 left-4 bg-slate-950/95 border border-emerald-500/20 text-emerald-400 text-xs px-3.5 py-2 rounded-xl opacity-100 transition-all duration-300 font-mono-code pointer-events-none";
+            setTimeout(() => alertBox.classList.add('opacity-0'), 3500);
+        }
+    </script>
+</body>
+</html>
